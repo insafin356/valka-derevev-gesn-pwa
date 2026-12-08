@@ -210,7 +210,6 @@ function render() {
   };
 
   appView.innerHTML = pages[ui.route](project);
-  document.title = `${pageTitle(ui.route)} — Валка деревьев ГЭСН 01/47`;
   appView.scrollTop = 0;
   window.scrollTo({ top: 0, behavior: 'auto' });
 

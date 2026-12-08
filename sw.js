@@ -1,7 +1,7 @@
-const CACHE_NAME = 'rnmc-unified-icons-v3';
+const CACHE_NAME = 'valka-offline-v3';
 const APP_SHELL = [
   './',
-  './index.html',
+  './favicon.ico?v=2',
   './visual-theme.css',
   './visual-theme.js',
   './styles.css',
@@ -18,7 +18,7 @@ const APP_SHELL = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL.map(url => new Request(url, { cache: 'reload' }))))
+      .then((cache) => cache.addAll(APP_SHELL.map(url => new Request(url, { cache: 'reload', redirect: 'error' }))))
       .then(() => self.skipWaiting())
   );
 });
@@ -39,13 +39,7 @@ self.addEventListener('fetch', (event) => {
 
   if (event.request.mode === 'navigate') {
     event.respondWith(
-      fetch(event.request)
-        .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
-          return response;
-        })
-        .catch(() => caches.match('./index.html'))
+      fetch(event.request).catch(async () => (await caches.match('./')) || Response.error())
     );
     return;
   }
@@ -54,7 +48,7 @@ self.addEventListener('fetch', (event) => {
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
       return fetch(event.request).then((response) => {
-        if (response.ok) {
+        if (response.ok && !response.redirected) {
           const copy = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
         }

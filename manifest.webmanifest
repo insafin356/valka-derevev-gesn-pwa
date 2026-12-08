@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Валка деревьев — ГЭСН 01/47",
-  "short_name": "Валка ГЭСН",
+  "name": "ВАЛКА - INSAFIN",
+  "short_name": "ВАЛКА - INSAFIN",
   "description": "Офлайн-приложение для обследования деревьев, выбора ГЭСН 01-02-099 / ГЭСН 47-01-128 и формирования акта, технического решения, ПОС и ППР.",
   "lang": "ru-RU",
   "dir": "ltr",
@@ -9,9 +9,13 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#edf3f7",
-  "theme_color": "#075b9f",
-  "categories": ["business", "productivity", "utilities"],
+  "background_color": "#151515",
+  "theme_color": "#151515",
+  "categories": [
+    "business",
+    "productivity",
+    "utilities"
+  ],
   "icons": [
     {
       "src": "icons/icon-192.png",
@@ -37,13 +41,25 @@
       "name": "Добавить дерево",
       "short_name": "Новое дерево",
       "url": "./#registry",
-      "icons": [{"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"}]
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     },
     {
       "name": "Документы",
       "short_name": "Документы",
       "url": "./#documents",
-      "icons": [{"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"}]
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }
