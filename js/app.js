@@ -272,13 +272,13 @@ function renderDashboard(project) {
     <div class="page-shell">
       ${pageHeader(
         project.meta.objectName || 'Объект без названия',
-        project.meta.address || project.meta.routeSection || 'Можно сразу добавить дерево. Сведения об объекте и комиссии заполните до оформления документов.',
+        project.meta.address || project.meta.routeSection || 'Обследование · ГЭСН 01 / 47',
         `<button class="button" data-action="add-tree">＋ Добавить дерево</button><button class="button button-secondary" data-action="open-projects">Объекты</button>`,
       )}
 
       <div class="dashboard-grid ${summary.total?'':'no-trees'}">
         ${summary.total?'':'<section class="card span-8 conclusion-card"><h2>Начните обследование</h2><p>Добавьте первое дерево. Здесь появятся сводка, замечания и рекомендации по выбору нормы.</p><a href="#project">Заполнить сведения об объекте →</a></section>'}
-        <div class="kpi-grid">
+        ${summary.total?'<div class="su-screen su-stat">Определено решений · '+(summary.total-summary.unresolvedCount)+' из '+summary.total+'<progress max="'+summary.total+'" value="'+(summary.total-summary.unresolvedCount)+'"></progress></div>':''}<div class="kpi-grid">
           <div class="card kpi-card kpi-total"><span class="kpi-label">Всего обследовано</span><strong class="kpi-value">${summary.total}</strong><span class="kpi-note">заполненных строк реестра</span></div>
           <div class="card kpi-card kpi-whole"><span class="kpi-label">Валка целиком</span><strong class="kpi-value">${summary.wholeCount}</strong><span class="kpi-note">${GESN.whole}</span></div>
           <div class="card kpi-card kpi-sectional"><span class="kpi-label">Поэтапное спиливание</span><strong class="kpi-value">${summary.sectionalCount}</strong><span class="kpi-note">${GESN.sectional}</span></div>
@@ -313,7 +313,7 @@ function renderDashboard(project) {
           </div>
         </section>
 
-        <section class="card span-12">
+        <section class="card span-12" ${summary.total?'':'hidden'}>
           <div class="card-header"><div><h2>Контроль исходных данных</h2><p>Приоритетные строки для доработки проектировщиком</p></div><a class="button button-link" href="#registry">Все строки</a></div>
           <div class="card-body">${issuesBlock}</div>
         </section>
@@ -492,7 +492,7 @@ function renderTreeCard(tree, result) {
 
   return `<article class="tree-card ${cardStatus}">
     <div class="tree-card-main">
-      <div class="tree-number"><small>Дерево</small><strong>№ ${escapeHtml(tree.treeNumber)}</strong><small>${tree.photos?.length || 0} фото</small></div>
+      <div class="tree-number"><small>Дерево</small><strong>№ ${escapeHtml(tree.treeNumber)}</strong><small>${tree.photos?.length || 0} фото</small>${(tree.photos||[]).filter(p=>/^data:image\/(jpeg|png|webp);base64,/i.test(p.dataUrl)).slice(0,2).map(p=>'<img loading="lazy" alt="" width="50" height="50" src="'+escapeHtml(p.dataUrl)+'">').join('')}</div>
       <div class="tree-primary"><strong>${escapeHtml(tree.species || 'Порода не указана')}</strong><small>${escapeHtml(tree.location || 'Местоположение не указано')}</small><small>${escapeHtml(tree.group || 'Группа не указана')} · D1,3 ${formatNumber(tree.diameter) || '—'} см · H ${formatNumber(tree.height) || '—'} м</small></div>
       <div class="tree-result"><span class="badge ${badgeClass}">${escapeHtml(result.gesnTable)}</span><strong>${escapeHtml(result.subnorm)}</strong><small>${escapeHtml(result.technology)}</small></div>
       <div class="tree-context"><strong>${escapeHtml(tree.obstacle || 'Препятствие не указано')}</strong><small>Валка целиком: ${escapeHtml(tree.wholeFellingPossible || '—')}</small><small>Подъёмник: ${escapeHtml(tree.liftPossible || '—')}</small></div>
@@ -945,8 +945,10 @@ function deleteTree(id) {
   const project = currentProject();
   const tree = project.trees.find((item) => item.id === id);
   if (!tree) return;
-  if (!confirm(`Удалить дерево № ${tree.treeNumber}? Восстановить строку можно только из резервной копии.`)) return;
-  project.trees = project.trees.filter((item) => item.id !== id);
+  if (!confirm(`Удалить дерево № ${tree.treeNumber}? Вернуть строку можно в течение 20 секунд.`)) return;
+  const at=project.trees.indexOf(tree)
+    project.trees = project.trees.filter((item) => item.id !== id);
+    suiteUndo('Дерево удалено',()=>{if(project!==currentProject())return false;project.trees.splice(at,0,tree);touchProject(project);markDirty();render()});
   touchProject(project);
   markDirty();
   render();
@@ -1054,7 +1056,9 @@ function deleteProject(id) {
     return;
   }
   if (!confirm(`Удалить объект «${project.meta?.objectName || 'Без названия'}» со всем реестром и фотографиями?`)) return;
-  state.projects = state.projects.filter((item) => item.id !== id);
+  const at=state.projects.indexOf(project),origin=state
+    state.projects = state.projects.filter((item) => item.id !== id);
+    suiteUndo('Объект удалён',()=>{if(state!==origin||state.projects.some(x=>x.id===id))return false;state.projects.splice(at,0,project);markDirty();render()})
   if (state.activeProjectId === id) state.activeProjectId = state.projects[0].id;
   markDirty();
   render();
@@ -1521,3 +1525,34 @@ async function init() {
 }
 
 void init();
+
+
+// INSAFIN 21.12.2026 • local UI only
+;(()=>{
+ const init=()=>{
+ const app='valka', theme=document.querySelector('#theme,#theme-toggle,#visual-theme')
+ if(!theme||document.querySelector('#suite-info'))return
+ const b=document.createElement('button');b.type='button';b.id='suite-info';b.innerHTML='<span aria-hidden="true">?</span>';theme.before(b)
+ const panel=document.createElement('dialog');panel.id='suite-panel';panel.setAttribute('aria-labelledby','suite-title')
+ panel.innerHTML='<form method="dialog"><button aria-label="Закрыть" type="submit">×</button></form><small>INSAFIN · 21.12.2026 · 2</small><h2 id="suite-title">О приложении</h2><h3>Как работать</h3><p>Заполняйте карточку каждого дерева на месте. До выпуска документов проверьте замечания реестра и основания ГЭСН 01 и 47.</p><h3>Связь и доступ</h3><p id="suite-state"></p><p id="suite-access"></p><p id="suite-saved"></p><button type="button" id="suite-update">Проверить обновления</button><p role="status" id="suite-message"></p><small>Разработчик · Сафин Инсаф Фидаэлевич </small>'
+ document.body.append(panel)
+ const el=id=>panel.querySelector('#suite-'+id)
+ const status=()=>{b.dataset.online=String(navigator.onLine);b.title=b.ariaLabel='Справка и доступ · '+(navigator.onLine?'сеть подключена':'без сети');el('state').textContent=(navigator.onLine?'Сеть подключена':'Без сети')+' · '+(navigator.serviceWorker?.controller?'страницу обслуживает сервис-воркер':'автономная копия пока не подтверждена')}
+ status();addEventListener('online',status);addEventListener('offline',status)
+ b.onclick=()=>{status();el('access').textContent=document.querySelector('#access-status,#offline-status')?.textContent?.trim()||'Вход через Cloudflare Access. Срок подписки приложению не передаётся.';el('saved').textContent=app==='gnb'?'Сохраните расчёт в Excel.':'Для переноса данных используйте экспорт. Не очищайте данные сайта.';panel.showModal()}
+ const notify=()=>{b.dataset.update='yes';b.title=b.ariaLabel='Справка и доступ · доступно обновление';el('message').textContent='Версия обновляется. Сохраните работу и откройте приложение заново.'}
+ navigator.serviceWorker?.addEventListener('controllerchange',()=>{if(controlled)notify();status()})
+ const controlled=!!navigator.serviceWorker?.controller
+ el('update').onclick=async()=>{try{const reg=await navigator.serviceWorker?.getRegistration();if(!reg)throw Error();await reg.update();if(reg.installing||reg.waiting||b.dataset.update)notify();else el('message').textContent='Новых версий нет.'}catch{el('message').textContent='Проверка недоступна. Проверьте соединение и вход.'}}
+ }
+ if(document.readyState!=='complete')document.addEventListener('DOMContentLoaded',init);init()
+})()
+function suiteUndo(label,restore){
+ document.querySelector('#suite-undo')?.remove()
+ const box=document.createElement('div'),action=document.createElement('button')
+ box.id='suite-undo';box.role='status';box.textContent=label;action.type='button';action.textContent='Вернуть'
+ box.append(action);document.body.append(box)
+ action.onclick=async()=>{action.disabled=true;try{if(await restore()===false)box.textContent='Исходные данные изменились. Возврат недоступен.';else box.remove()}catch{box.textContent='Не удалось восстановить запись'}}
+ setTimeout(()=>box.remove(),20000)
+}
+
