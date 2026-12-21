@@ -278,7 +278,7 @@ function renderDashboard(project) {
 
       <div class="dashboard-grid ${summary.total?'':'no-trees'}">
         ${summary.total?'':'<section class="card span-8 conclusion-card"><h2>Начните обследование</h2><p>Добавьте первое дерево. Здесь появятся сводка, замечания и рекомендации по выбору нормы.</p><a href="#project">Заполнить сведения об объекте →</a></section>'}
-        ${summary.total?'<div class="su-screen su-stat">Определено решений · '+(summary.total-summary.unresolvedCount)+' из '+summary.total+'<progress max="'+summary.total+'" value="'+(summary.total-summary.unresolvedCount)+'"></progress></div>':''}<div class="kpi-grid">
+        ${summary.total?'<div class="su-screen su-stat">Определено решений · '+(summary.total-summary.unresolvedCount)+' из '+summary.total+'<progress max="'+summary.total+'" value="'+(summary.total-summary.unresolvedCount)+'"></progress></div>':''}<div class="v3-forest" data-whole="${summary.wholeCount}" data-parts="${summary.sectionalCount}" data-pending="${summary.unresolvedCount}"></div><div class="kpi-grid">
           <div class="card kpi-card kpi-total"><span class="kpi-label">Всего обследовано</span><strong class="kpi-value">${summary.total}</strong><span class="kpi-note">заполненных строк реестра</span></div>
           <div class="card kpi-card kpi-whole"><span class="kpi-label">Валка целиком</span><strong class="kpi-value">${summary.wholeCount}</strong><span class="kpi-note">${GESN.whole}</span></div>
           <div class="card kpi-card kpi-sectional"><span class="kpi-label">Поэтапное спиливание</span><strong class="kpi-value">${summary.sectionalCount}</strong><span class="kpi-note">${GESN.sectional}</span></div>
@@ -490,9 +490,9 @@ function renderTreeCard(tree, result) {
       ? 'error'
       : 'warning';
 
-  return `<article class="tree-card ${cardStatus}">
+  return `<article class="tree-card ${cardStatus}" tabindex="-1" data-tree-card><div class="v3-state" data-state="${escapeHtml(tree.condition||'')}">${escapeHtml(tree.condition||'Состояние не указано')}</div>
     <div class="tree-card-main">
-      <div class="tree-number"><small>Дерево</small><strong>№ ${escapeHtml(tree.treeNumber)}</strong><small>${tree.photos?.length || 0} фото</small>${(tree.photos||[]).filter(p=>/^data:image\/(jpeg|png|webp);base64,/i.test(p.dataUrl)).slice(0,2).map(p=>'<img loading="lazy" alt="" width="50" height="50" src="'+escapeHtml(p.dataUrl)+'">').join('')}</div>
+      <div class="tree-number"><small>Дерево</small><strong>№ ${escapeHtml(tree.treeNumber)}</strong><small>${tree.photos?.length || 0} фото</small>${(tree.photos||[]).filter(p=>/^data:image\/(jpeg|png|webp);base64,/i.test(p.dataUrl)).slice(0,2).map(p=>'<img loading="lazy" alt="Фото дерева" width="50" height="50" src="'+escapeHtml(p.dataUrl)+'">').join('')}</div>
       <div class="tree-primary"><strong>${escapeHtml(tree.species || 'Порода не указана')}</strong><small>${escapeHtml(tree.location || 'Местоположение не указано')}</small><small>${escapeHtml(tree.group || 'Группа не указана')} · D1,3 ${formatNumber(tree.diameter) || '—'} см · H ${formatNumber(tree.height) || '—'} м</small></div>
       <div class="tree-result"><span class="badge ${badgeClass}">${escapeHtml(result.gesnTable)}</span><strong>${escapeHtml(result.subnorm)}</strong><small>${escapeHtml(result.technology)}</small></div>
       <div class="tree-context"><strong>${escapeHtml(tree.obstacle || 'Препятствие не указано')}</strong><small>Валка целиком: ${escapeHtml(tree.wholeFellingPossible || '—')}</small><small>Подъёмник: ${escapeHtml(tree.liftPossible || '—')}</small></div>
@@ -802,7 +802,7 @@ function renderTreeModal(isEditing) {
         </div>
         <footer class="modal-footer">
           <span class="help-text">Неполную строку можно сохранить: приложение отметит, какие данные требуется дополнить.</span>
-          <div class="modal-footer-actions"><button class="button button-secondary" data-action="close-modal">Отмена</button><button class="button" data-action="save-tree">Сохранить дерево</button></div>
+          <div class="modal-footer-actions"><button class="button button-secondary" data-action="close-modal">Отмена</button><button type="button" class="button button-secondary" data-action="v3-next">Сохранить и добавить следующее</button><button class="button" data-action="save-tree">Сохранить дерево</button></div>
         </footer>
       </section>
     </div>`;
@@ -826,7 +826,7 @@ function renderPhotoGrid(photos) {
   if (!photos.length) return '<div class="help-text">Фотографии не добавлены.</div>';
   return photos
     .map(
-      (photo) => `<figure class="photo-item"><img src="${photo.dataUrl}" alt="${escapeHtml(photo.name || 'Фото дерева')}"><button type="button" data-action="remove-photo" data-id="${escapeHtml(photo.id)}" aria-label="Удалить фото">×</button></figure>`,
+      (photo) => `<figure class="photo-item"><img src="${photo.dataUrl}" alt="${escapeHtml(photo.name || 'Фото дерева')}"><button type="button" data-action="remove-photo" data-id="${escapeHtml(photo.id)}" aria-label="Удалить фото">Удалить</button></figure>`,
     )
     .join('');
 }
@@ -1348,8 +1348,15 @@ function handleModalClick(event) {
 
   const actions = {
     'save-tree': saveTreeDraft,
+    'v3-next':()=>{saveTreeDraft();if(!ui.editingTree)openTreeEditor()},
     'remove-photo': () => {
-      ui.editingTree.photos = (ui.editingTree.photos || []).filter((photo) => photo.id !== target.dataset.id);
+      const draft=ui.editingTree,index=draft.photos.findIndex(p=>p.id===target.dataset.id);
+      if(index<0)return;
+      const [removed]=draft.photos.splice(index,1);
+      document.getElementById('photo-undo')?.remove();
+      const undo=document.createElement('button');undo.type='button';undo.id='photo-undo';undo.className='secondary';undo.textContent='Вернуть удалённое фото';
+      undo.onclick=()=>{if(draft!==ui.editingTree)return;if(draft.photos.length>=8){toast('Для возврата фото нужно свободное место. Максимум 8 снимков.', 'warning');return}draft.photos.splice(index,0,removed);grid.innerHTML=renderPhotoGrid(draft.photos);updateTreeModalResult();undo.remove()};
+      document.getElementById('treePhotoGrid').after(undo);
       const grid = document.getElementById('treePhotoGrid');
       if (grid) grid.innerHTML = renderPhotoGrid(ui.editingTree.photos);
       updateTreeModalResult();
@@ -1534,7 +1541,7 @@ void init();
  if(!theme||document.querySelector('#suite-info'))return
  const b=document.createElement('button');b.type='button';b.id='suite-info';b.innerHTML='<span aria-hidden="true">?</span>';theme.before(b)
  const panel=document.createElement('dialog');panel.id='suite-panel';panel.setAttribute('aria-labelledby','suite-title')
- panel.innerHTML='<form method="dialog"><button aria-label="Закрыть" type="submit">×</button></form><small>INSAFIN · 21.12.2026 · 2</small><h2 id="suite-title">О приложении</h2><h3>Как работать</h3><p>Заполняйте карточку каждого дерева на месте. До выпуска документов проверьте замечания реестра и основания ГЭСН 01 и 47.</p><h3>Связь и доступ</h3><p id="suite-state"></p><p id="suite-access"></p><p id="suite-saved"></p><button type="button" id="suite-update">Проверить обновления</button><p role="status" id="suite-message"></p><small>Разработчик · Сафин Инсаф Фидаэлевич </small>'
+ panel.innerHTML='<form method="dialog"><button aria-label="Закрыть" type="submit">×</button></form><small>INSAFIN 3.0 · 21.12.2026</small><h2 id="suite-title">О приложении</h2><h3>Как работать</h3><p>Заполняйте карточку каждого дерева на месте. До выпуска документов проверьте замечания реестра и основания ГЭСН 01 и 47.</p><h3>Связь и доступ</h3><p id="suite-state"></p><p id="suite-access"></p><p id="suite-saved"></p><button type="button" id="suite-update">Проверить обновления</button><p role="status" id="suite-message"></p><small>Разработчик · Сафин Инсаф Фидаэлевич </small>'
  document.body.append(panel)
  const el=id=>panel.querySelector('#suite-'+id)
  const status=()=>{b.dataset.online=String(navigator.onLine);b.title=b.ariaLabel='Справка и доступ · '+(navigator.onLine?'сеть подключена':'без сети');el('state').textContent=(navigator.onLine?'Сеть подключена':'Без сети')+' · '+(navigator.serviceWorker?.controller?'страницу обслуживает сервис-воркер':'автономная копия пока не подтверждена')}
@@ -1556,3 +1563,49 @@ function suiteUndo(label,restore){
  setTimeout(()=>box.remove(),20000)
 }
 
+
+function v3bars(title,entries,unit='',max=0){
+ const box=document.createElement('section');box.className='v3-box'
+ const h=document.createElement('h3');h.textContent=title;box.append(h)
+ const bars=document.createElement('div');bars.className='v3-bars';box.append(bars)
+ const limit=max||Math.max(1,...entries.map(x=>Math.abs(x[1])||0))
+ for(const [label,n] of entries){
+ const row=document.createElement('div');row.className='v3-bar'
+ const caption=document.createElement('span'),val=document.createElement('b'),bar=document.createElement('i')
+ caption.textContent=label;val.textContent=Number.isFinite(n)?n.toLocaleString('ru-RU',{maximumFractionDigits:2})+(unit?' '+unit:''):'—'
+ bar.style.setProperty('--ratio',Math.min(100,100*Math.abs(n||0)/limit)+'%');if(n<0)val.className='v3-hot'
+ row.append(caption,val,bar);bars.append(row)
+ }
+ return box
+}
+
+
+
+;(()=>{
+ const chart=()=>{const el=document.querySelector('.v3-forest:empty');if(!el)return
+ const {whole,parts,pending}=el.dataset,total=Number(whole)+Number(parts)+Number(pending)
+ if(!total){el.hidden=true;return}
+ el.append(v3bars('Способ валки · деревьев',[['Целиком',+whole],['По частям',+parts],['Требует решения',+pending]],'',total))}
+ const watch=new MutationObserver(chart);watch.observe(document.body,{subtree:true,childList:true});chart()
+ let start=null
+ document.addEventListener('touchstart',e=>{const card=e.target.closest('[data-tree-card]');start=card&&e.touches.length===1&&!e.target.closest('button,input,select,img')?{card,x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true})
+ document.addEventListener('touchend',e=>{if(!start)return
+ const {card,x,y}=start;start=null;const t=e.changedTouches[0],dx=t.clientX-x
+ if(Math.abs(dx)<60||Math.abs(dx)<2*Math.abs(t.clientY-y))return
+ const cards=Array.from(document.querySelectorAll('[data-tree-card]')),next=cards[cards.indexOf(card)+(dx<0?1:-1)]
+ if(next){next.focus({preventScroll:true});next.scrollIntoView({block:'center'})}},{passive:true})
+ document.addEventListener('click',e=>{
+ const image=e.target.closest('.tree-number img,.photo-item img')
+ if(!image)return
+ e.preventDefault();e.stopPropagation()
+ const viewer=document.createElement('dialog');viewer.id='v3-photo';viewer.ariaLabel='Просмотр фотографии'
+ viewer.innerHTML='<div><button type="button" aria-label="Уменьшить">−</button><button type="button" aria-label="Увеличить">+</button><button type="button">Закрыть</button></div><section></section>'
+ const photo=new Image();photo.src=image.src;photo.alt=image.alt;viewer.querySelector('section').append(photo)
+ let zoom=1
+ viewer.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{if(i===2)return viewer.close();zoom=Math.max(1,Math.min(5,zoom+(i?0.5:-0.5)));photo.style.width=zoom*100+'%';photo.style.height=zoom*100+'%'})
+ document.body.append(viewer);viewer.onclose=()=>viewer.remove();viewer.showModal()
+ },true)
+})()
+
+
+;(()=>{const make=()=>{for(const img of document.querySelectorAll('.tree-number img:not([tabindex]),.photo-item img:not([tabindex])')){img.tabIndex=0;img.role='button';img.ariaLabel='Открыть фотографию';img.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();img.click()}}}};new MutationObserver(make).observe(document.body,{childList:true,subtree:true});make()})()
