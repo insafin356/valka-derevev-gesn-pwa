@@ -47,7 +47,7 @@ assert match, 'APP_SHELL not found'
 assets = re.findall(r"['\"](\.\/[^'\"]*)['\"]", match.group(1))
 assert assets, 'No APP_SHELL assets'
 for asset in assets:
-    rel = asset[2:]
+    rel = asset[2:].split('?', 1)[0]
     path = ROOT / ('index.html' if not rel else rel)
     assert path.exists(), f'Missing service worker asset: {asset}'
 

@@ -272,11 +272,12 @@ function renderDashboard(project) {
     <div class="page-shell">
       ${pageHeader(
         project.meta.objectName || 'Объект без названия',
-        project.meta.address || project.meta.routeSection || 'Заполните сведения об объекте и приступайте к обследованию.',
+        project.meta.address || project.meta.routeSection || 'Можно сразу добавить дерево. Сведения об объекте и комиссии заполните до оформления документов.',
         `<button class="button" data-action="add-tree">＋ Добавить дерево</button><button class="button button-secondary" data-action="open-projects">Объекты</button>`,
       )}
 
-      <div class="dashboard-grid">
+      <div class="dashboard-grid ${summary.total?'':'no-trees'}">
+        ${summary.total?'':'<section class="card span-8 conclusion-card"><h2>Начните обследование</h2><p>Добавьте первое дерево. Здесь появятся сводка, замечания и рекомендации по выбору нормы.</p><a href="#project">Заполнить сведения об объекте →</a></section>'}
         <div class="kpi-grid">
           <div class="card kpi-card kpi-total"><span class="kpi-label">Всего обследовано</span><strong class="kpi-value">${summary.total}</strong><span class="kpi-note">заполненных строк реестра</span></div>
           <div class="card kpi-card kpi-whole"><span class="kpi-label">Валка целиком</span><strong class="kpi-value">${summary.wholeCount}</strong><span class="kpi-note">${GESN.whole}</span></div>

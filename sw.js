@@ -1,12 +1,12 @@
-const CACHE_NAME = 'valka-offline-v3';
+const CACHE_NAME = 'valka-offline-v4';
 const APP_SHELL = [
   './',
   './favicon.ico?v=2',
-  './visual-theme.css',
+  './visual-theme.css?v=ui-20261221',
   './visual-theme.js',
   './styles.css',
   './manifest.webmanifest',
-  './js/app.js',
+  './js/app.js?v=ui-20261221',
   './js/domain.js',
   './js/storage.js',
   './js/templates.js',
