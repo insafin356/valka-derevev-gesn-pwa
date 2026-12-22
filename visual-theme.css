@@ -227,3 +227,30 @@ body .fold42>summary:focus-visible,body .select42:focus-visible{outline:2px soli
 
 @media screen{.conclusion-card[hidden]{display:none!important}body .conclusion-card p{line-height:1.45}body .conclusion-card a{display:inline-flex;align-items:center;min-height:44px}
 @media(max-width:600px){body .conclusion-card{padding:14px!important}body .conclusion-card h2{margin-block:0 6px}body .conclusion-card p{margin-block:6px}}}
+
+@media screen{html{scroll-padding-bottom:calc(86px + env(safe-area-inset-bottom))}body :is(button,a,summary,input,select,textarea,[tabindex]):focus-visible{outline:2px solid currentColor;outline-offset:2px}
+ body :is(.iv-tile,.iv-row,.card,.tree-card,.compare-card) :is(strong,b,small){overflow-wrap:anywhere;min-width:0}
+ body :is(.su-total,.iv-row,.metric,.res-val,.num){font-variant-numeric:tabular-nums}
+ @media(max-width:680px){body :is(input,textarea,select){scroll-margin-block:110px 74px}body:has(input:focus,textarea:focus,[contenteditable=true]:focus) .su-total{display:none!important}}
+ @media(max-height:460px){body .su-total{position:static!important;transform:none!important;margin:10px auto;max-width:100%}}}
+
+@media screen{body .tree-card .tree-card-main>*{min-width:0;overflow-wrap:anywhere}
+body .tree-card .tree-primary strong{font-size:17px;line-height:1.3}
+body .tree-card .tree-card-control{line-height:1.4;padding-block:8px}
+body .tree-card .tree-card-actions{gap:6px;flex-wrap:wrap}
+body .tree-card .tree-card-actions button,body .photo-item button{min-height:44px!important}
+body #treePhotoGrid .photo-item img,body .iv-gallery img{width:100%!important;aspect-ratio:4/3;height:auto!important;object-fit:cover;border-radius:10px}
+body .tree-number img{width:68px;height:58px;object-fit:cover;border-radius:8px}
+body .tree-number img:focus-visible,body .photo-item img:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+body .bottom-nav a{min-height:48px;min-width:0}body .bottom-nav small{line-height:1.3}
+@media(max-width:600px){body .tree-card{padding:12px!important}body .tree-card .tree-card-main{gap:10px!important}
+body .tree-card-actions button{flex:1 1 auto;padding:7px!important}
+body #treePhotoGrid{grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr))!important;gap:8px!important}
+body .iv-gallery{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+body .tree-card{scroll-margin-bottom:110px}}}
+
+@media screen{body .tree-card-actions [data-action="edit-tree"] .action-icon{font-size:0!important;display:inline-block;width:18px;height:18px;vertical-align:middle;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.85%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%2015L16%204L20%208L9%2019L4%2020ZM14%206L18%2010%22/%3E%3C/svg%3E") center/contain no-repeat}}
+
+@media screen{body .tree-card-actions [data-action="clone-tree"] .action-icon{font-size:0!important;display:inline-block;width:18px;height:18px;vertical-align:middle;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.85%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%208H20V21H8ZM4%2016H3V3H15V4%22/%3E%3C/svg%3E") center/contain no-repeat}}
+
+@media screen{body .tree-card-actions [data-action="delete-tree"] .action-icon{font-size:0!important;display:inline-block;width:18px;height:18px;vertical-align:middle;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.85%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%206H20M9%206V3H15V6M6%206L7%2021H17L18%206M10%2010V17M14%2010V17%22/%3E%3C/svg%3E") center/contain no-repeat}}
