@@ -262,3 +262,12 @@ body .tree-card{scroll-margin-bottom:110px}}}
  body .tree-card :is(.tree-number,.tree-primary,.tree-result,.tree-context,.tree-card-control){overflow-wrap:anywhere;min-width:0}
  @media(pointer:coarse),(max-width:680px){body .tree-card-actions button{min-height:48px!important;min-width:48px!important}body .tree-card-actions{gap:8px;flex-wrap:wrap}}
  @media(prefers-contrast:more){body .tree-card :is(small,.tree-card-control){color:inherit!important;opacity:1}}}
+
+@media screen and (min-width:1024px) and (hover:hover) and (pointer:fine) {
+ body .app-bar .app-status{gap:12px!important}
+ body .app-bar .project-switcher-label{max-width:680px;min-width:0;font-size:14px}
+ body .app-bar .project-switcher-label :is(span,select),body .app-bar .app-status>span{font-size:14px!important}
+ body .app-view .page-shell:has(.dashboard-grid){max-width:1240px}
+ body .app-view label:not(.icon-button){font-size:15px}
+ body .app-bar .brand-text small{font-size:14px}
+}
