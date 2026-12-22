@@ -254,3 +254,11 @@ body .tree-card{scroll-margin-bottom:110px}}}
 @media screen{body .tree-card-actions [data-action="clone-tree"] .action-icon{font-size:0!important;display:inline-block;width:18px;height:18px;vertical-align:middle;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.85%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%208H20V21H8ZM4%2016H3V3H15V4%22/%3E%3C/svg%3E") center/contain no-repeat}}
 
 @media screen{body .tree-card-actions [data-action="delete-tree"] .action-icon{font-size:0!important;display:inline-block;width:18px;height:18px;vertical-align:middle;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.85%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%206H20M9%206V3H15V6M6%206L7%2021H17L18%206M10%2010V17M14%2010V17%22/%3E%3C/svg%3E") center/contain no-repeat}}
+
+@media screen{@media(forced-colors:active){body :is(button,input,select,textarea,summary):focus-visible{outline:3px solid Highlight!important}}
+ @media(prefers-reduced-motion:reduce){html,body,dialog,body :is(.viewport43,.trace43){scroll-behavior:auto!important}}}
+
+@media screen{body .tree-card .iv-mark:not(:empty){font-weight:650;color:inherit;border-inline-start:3px solid var(--su-a);padding-inline-start:9px}
+ body .tree-card :is(.tree-number,.tree-primary,.tree-result,.tree-context,.tree-card-control){overflow-wrap:anywhere;min-width:0}
+ @media(pointer:coarse),(max-width:680px){body .tree-card-actions button{min-height:48px!important;min-width:48px!important}body .tree-card-actions{gap:8px;flex-wrap:wrap}}
+ @media(prefers-contrast:more){body .tree-card :is(small,.tree-card-control){color:inherit!important;opacity:1}}}

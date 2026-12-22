@@ -495,9 +495,9 @@ function renderTreeCard(tree, result) {
       : 'warning';
 
   return `<article class="tree-card ${cardStatus}" tabindex="-1" data-tree-card><div class="v3-state" data-state="${escapeHtml(tree.condition||'')}">${escapeHtml(tree.condition||'Состояние не указано')}</div>
-    <div class="iv-mark">${[tree.photos?.length?'':'Нет фото',result.isSufficient?'':'Проверить данные'].filter(Boolean).join(' · ')}</div>
+    <div class="iv-mark" data-ready="${result.isSufficient}">${[tree.photos?.length?'':'Нет фото',result.isSufficient?'':result.status==='missing'?'Заполнить поля':result.status==='contradiction'?'Устранить противоречие':'Проверить данные'].filter(Boolean).join(' · ')}</div>
     <div class="tree-card-main">
-      <div class="tree-number"><small>Дерево</small><strong>№ ${escapeHtml(tree.treeNumber)}</strong><small>${tree.photos?.length || 0} фото</small>${(tree.photos||[]).filter(p=>/^data:image\/(jpeg|png|webp);base64,/i.test(p.dataUrl)).slice(0,2).map(p=>'<img loading="lazy" alt="Фото дерева" width="50" height="50" src="'+escapeHtml(p.dataUrl)+'">').join('')}</div>
+      <div class="tree-number"><small>${result.isSufficient?'✓ Норма определена':'Дерево'}</small><strong>№ ${escapeHtml(tree.treeNumber)}</strong><small>${tree.photos?.length || 0} фото</small>${(tree.photos||[]).filter(p=>/^data:image\/(jpeg|png|webp);base64,/i.test(p.dataUrl)).slice(0,2).map(p=>'<img loading="lazy" alt="Фото дерева" width="50" height="50" src="'+escapeHtml(p.dataUrl)+'">').join('')}</div>
       <div class="tree-primary"><strong>${escapeHtml(tree.species || 'Порода не указана')}</strong><small>${escapeHtml(tree.location || 'Местоположение не указано')}</small><small>${escapeHtml(tree.group || 'Группа не указана')} · D1,3 ${formatNumber(tree.diameter) || '—'} см · H ${formatNumber(tree.height) || '—'} м</small></div>
       <div class="tree-result"><span class="badge ${badgeClass}">${escapeHtml(result.gesnTable)}</span><strong>${escapeHtml(result.subnorm)}</strong><small>${escapeHtml(result.technology)}</small></div>
       <div class="tree-context"><strong>${escapeHtml(tree.obstacle || 'Препятствие не указано')}</strong><small>Валка целиком: ${escapeHtml(tree.wholeFellingPossible || '—')}</small><small>Подъёмник: ${escapeHtml(tree.liftPossible || '—')}</small></div>
@@ -1549,7 +1549,7 @@ void init();
  if(!theme||document.querySelector('#suite-info'))return
  const b=document.createElement('button');b.type='button';b.id='suite-info';b.innerHTML='<span aria-hidden="true">?</span>';theme.before(b)
  const panel=document.createElement('dialog');panel.id='suite-panel';panel.setAttribute('aria-labelledby','suite-title')
- panel.innerHTML='<form method="dialog"><button aria-label="Закрыть" type="submit">×</button></form><small>INSAFIN 4.3 · 22.12.2026</small><h2 id="suite-title">О приложении</h2><h3>Как работать</h3><p>Заполняйте карточку каждого дерева на месте. До выпуска документов проверьте замечания реестра и основания ГЭСН 01 и 47.</p><h3>Связь и доступ</h3><p id="suite-state"></p><p id="suite-access"></p><p id="suite-saved"></p><button type="button" id="suite-update">Проверить обновления</button><p role="status" id="suite-message"></p><small>Разработчик · Сафин Инсаф Фидаэлевич </small>'
+ panel.innerHTML='<form method="dialog"><button aria-label="Закрыть" type="submit">×</button></form><small>INSAFIN 4.4 · 22.12.2026</small><h2 id="suite-title">О приложении</h2><h3>Как работать</h3><p>Заполняйте карточку каждого дерева на месте. До выпуска документов проверьте замечания реестра и основания ГЭСН 01 и 47.</p><h3>Связь и доступ</h3><p id="suite-state"></p><p id="suite-access"></p><p id="suite-saved"></p><button type="button" id="suite-update">Проверить обновления</button><p role="status" id="suite-message"></p><small>Разработчик · Сафин Инсаф Фидаэлевич </small>'
  document.body.append(panel)
  const guide=document.createElement('ol');guide.className='iv-guide'
  for(const txt of ["Заполните объект и состав комиссии.", "В реестре добавьте замеры, координаты и снимки.", "Проверьте замечания и сформируйте документы."]){const item=document.createElement('li');item.textContent=txt;guide.append(item)}
@@ -1636,7 +1636,7 @@ function v3bars(title,entries,unit='',max=0){
 
 
 function ivGallery(items){
- const pictures=items.flatMap(({tree})=>(tree.photos||[]).filter(p=>/^data:image\/(jpeg|png|webp);base64,/i.test(p.dataUrl)).map(p=>'<div class="iv-tile"><img alt="Дерево № '+escapeHtml(tree.treeNumber)+'" loading="lazy" src="'+escapeHtml(p.dataUrl)+'"><small>№ '+escapeHtml(tree.treeNumber)+' · '+escapeHtml(tree.species)+'</small></div>'))
+ const pictures=items.flatMap(({tree})=>(tree.photos||[]).filter(p=>/^data:image\/(jpeg|png|webp);base64,/i.test(p.dataUrl)).map(p=>'<div class="iv-tile"><img loading="lazy" decoding="async" alt="Дерево № '+escapeHtml(tree.treeNumber)+'" loading="lazy" src="'+escapeHtml(p.dataUrl)+'"><small>№ '+escapeHtml(tree.treeNumber)+' · '+escapeHtml(tree.species)+'</small></div>'))
  return pictures.length?'<div class="iv-grid iv-gallery">'+pictures.join('')+'</div>':'<p>В выборке нет фото. Добавьте снимок в карточку дерева.</p>'
 }
 function ivMap(items){
