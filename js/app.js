@@ -44,7 +44,7 @@ let state = {
 
 const ui = {
   route: 'dashboard',
-  registrySearch: '',
+  registrySearch: '',ivMode:'cards',ivField:false,
   registryFilter: 'all',
   documentTab: 'act',
   editingTree: null,
@@ -466,7 +466,11 @@ function renderRegistry(project) {
         <button class="button" data-action="add-tree">＋</button>
       </div>
 
-      <div class="tree-list">${cards}</div>
+      <div class="iv-tools iv-screen">
+        ${[['cards','Карточки'],['list','Список'],['map','Схема GPS'],['gallery','Фото']].map(([key,title])=>'<button type="button" class="iv-btn" data-action="iv-mode" data-mode="'+key+'" aria-pressed="'+(key===ui.ivMode)+'">'+title+'</button>').join('')}
+        <button type="button" class="iv-btn" data-action="iv-field" aria-pressed="${ui.ivField}">Полевой режим</button>
+      </div>
+      <div class="tree-list ${ui.ivMode==='list'?'iv-compact':''}">${!filtered.length?cards:ui.ivMode==='map'?ivMap(filtered):ui.ivMode==='gallery'?ivGallery(filtered):cards}</div>
     </div>`;
 }
 
@@ -491,6 +495,7 @@ function renderTreeCard(tree, result) {
       : 'warning';
 
   return `<article class="tree-card ${cardStatus}" tabindex="-1" data-tree-card><div class="v3-state" data-state="${escapeHtml(tree.condition||'')}">${escapeHtml(tree.condition||'Состояние не указано')}</div>
+    <div class="iv-mark">${[tree.photos?.length?'':'Нет фото',result.isSufficient?'':'Проверить данные'].filter(Boolean).join(' · ')}</div>
     <div class="tree-card-main">
       <div class="tree-number"><small>Дерево</small><strong>№ ${escapeHtml(tree.treeNumber)}</strong><small>${tree.photos?.length || 0} фото</small>${(tree.photos||[]).filter(p=>/^data:image\/(jpeg|png|webp);base64,/i.test(p.dataUrl)).slice(0,2).map(p=>'<img loading="lazy" alt="Фото дерева" width="50" height="50" src="'+escapeHtml(p.dataUrl)+'">').join('')}</div>
       <div class="tree-primary"><strong>${escapeHtml(tree.species || 'Порода не указана')}</strong><small>${escapeHtml(tree.location || 'Местоположение не указано')}</small><small>${escapeHtml(tree.group || 'Группа не указана')} · D1,3 ${formatNumber(tree.diameter) || '—'} см · H ${formatNumber(tree.height) || '—'} м</small></div>
@@ -1322,6 +1327,8 @@ function handleAppClick(event) {
       const panel = document.getElementById('documentNotePanel');
       if (panel) panel.hidden = !panel.hidden;
     },
+    'iv-mode':()=>{ui.ivMode=target.dataset.mode;render()},
+    'iv-field':()=>{ui.ivField=!ui.ivField;document.documentElement.classList.toggle('iv-field',ui.ivField);render()},
     'clear-registry-filters': () => {
       ui.registrySearch = '';
       ui.registryFilter = 'all';
@@ -1541,11 +1548,17 @@ void init();
  if(!theme||document.querySelector('#suite-info'))return
  const b=document.createElement('button');b.type='button';b.id='suite-info';b.innerHTML='<span aria-hidden="true">?</span>';theme.before(b)
  const panel=document.createElement('dialog');panel.id='suite-panel';panel.setAttribute('aria-labelledby','suite-title')
- panel.innerHTML='<form method="dialog"><button aria-label="Закрыть" type="submit">×</button></form><small>INSAFIN 3.0 · 21.12.2026</small><h2 id="suite-title">О приложении</h2><h3>Как работать</h3><p>Заполняйте карточку каждого дерева на месте. До выпуска документов проверьте замечания реестра и основания ГЭСН 01 и 47.</p><h3>Связь и доступ</h3><p id="suite-state"></p><p id="suite-access"></p><p id="suite-saved"></p><button type="button" id="suite-update">Проверить обновления</button><p role="status" id="suite-message"></p><small>Разработчик · Сафин Инсаф Фидаэлевич </small>'
+ panel.innerHTML='<form method="dialog"><button aria-label="Закрыть" type="submit">×</button></form><small>INSAFIN 4.0 · 22.12.2026</small><h2 id="suite-title">О приложении</h2><h3>Как работать</h3><p>Заполняйте карточку каждого дерева на месте. До выпуска документов проверьте замечания реестра и основания ГЭСН 01 и 47.</p><h3>Связь и доступ</h3><p id="suite-state"></p><p id="suite-access"></p><p id="suite-saved"></p><button type="button" id="suite-update">Проверить обновления</button><p role="status" id="suite-message"></p><small>Разработчик · Сафин Инсаф Фидаэлевич </small>'
  document.body.append(panel)
+ const guide=document.createElement('ol');guide.className='iv-guide'
+ for(const txt of ["Заполните объект и состав комиссии.", "В реестре добавьте замеры, координаты и снимки.", "Проверьте замечания и сформируйте документы."]){const item=document.createElement('li');item.textContent=txt;guide.append(item)}
+ const sub=panel.querySelector('h3')
+ if(sub){sub.textContent='Три шага';if(sub.nextElementSibling?.tagName==='P')sub.nextElementSibling.remove();sub.after(guide)}else panel.append(guide)
  const el=id=>panel.querySelector('#suite-'+id)
  const status=()=>{b.dataset.online=String(navigator.onLine);b.title=b.ariaLabel='Справка и доступ · '+(navigator.onLine?'сеть подключена':'без сети');el('state').textContent=(navigator.onLine?'Сеть подключена':'Без сети')+' · '+(navigator.serviceWorker?.controller?'страницу обслуживает сервис-воркер':'автономная копия пока не подтверждена')}
- status();addEventListener('online',status);addEventListener('offline',status)
+ const sync=()=>{b.classList.toggle('iv-disconnected',!navigator.onLine)}
+ sync();addEventListener('offline',sync);addEventListener('online',sync)
+ status();navigator.serviceWorker?.addEventListener('controllerchange',status);addEventListener('online',status);addEventListener('offline',status)
  b.onclick=()=>{status();el('access').textContent=document.querySelector('#access-status,#offline-status')?.textContent?.trim()||'Вход через Cloudflare Access. Срок подписки приложению не передаётся.';el('saved').textContent=app==='gnb'?'Сохраните расчёт в Excel.':'Для переноса данных используйте экспорт. Не очищайте данные сайта.';panel.showModal()}
  const notify=()=>{b.dataset.update='yes';b.title=b.ariaLabel='Справка и доступ · доступно обновление';el('message').textContent='Версия обновляется. Сохраните работу и откройте приложение заново.'}
  navigator.serviceWorker?.addEventListener('controllerchange',()=>{if(controlled)notify();status()})
@@ -1595,7 +1608,7 @@ function v3bars(title,entries,unit='',max=0){
  const cards=Array.from(document.querySelectorAll('[data-tree-card]')),next=cards[cards.indexOf(card)+(dx<0?1:-1)]
  if(next){next.focus({preventScroll:true});next.scrollIntoView({block:'center'})}},{passive:true})
  document.addEventListener('click',e=>{
- const image=e.target.closest('.tree-number img,.photo-item img')
+ const image=e.target.closest('.tree-number img,.photo-item img,.iv-gallery img')
  if(!image)return
  e.preventDefault();e.stopPropagation()
  const viewer=document.createElement('dialog');viewer.id='v3-photo';viewer.ariaLabel='Просмотр фотографии'
@@ -1608,4 +1621,21 @@ function v3bars(title,entries,unit='',max=0){
 })()
 
 
-;(()=>{const make=()=>{for(const img of document.querySelectorAll('.tree-number img:not([tabindex]),.photo-item img:not([tabindex])')){img.tabIndex=0;img.role='button';img.ariaLabel='Открыть фотографию';img.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();img.click()}}}};new MutationObserver(make).observe(document.body,{childList:true,subtree:true});make()})()
+;(()=>{const make=()=>{for(const img of document.querySelectorAll('.tree-number img:not([tabindex]),.photo-item img:not([tabindex]),.iv-gallery img:not([tabindex])')){img.tabIndex=0;img.role='button';img.ariaLabel='Открыть фотографию';img.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();img.click()}}}};new MutationObserver(make).observe(document.body,{childList:true,subtree:true});make()})()
+
+
+function ivGallery(items){
+ const pictures=items.flatMap(({tree})=>(tree.photos||[]).filter(p=>/^data:image\/(jpeg|png|webp);base64,/i.test(p.dataUrl)).map(p=>'<div class="iv-tile"><img alt="Дерево № '+escapeHtml(tree.treeNumber)+'" loading="lazy" src="'+escapeHtml(p.dataUrl)+'"><small>№ '+escapeHtml(tree.treeNumber)+' · '+escapeHtml(tree.species)+'</small></div>'))
+ return pictures.length?'<div class="iv-grid iv-gallery">'+pictures.join('')+'</div>':'<p>В выборке нет фото. Добавьте снимок в карточку дерева.</p>'
+}
+function ivMap(items){
+ const points=[]
+ for(const {tree} of items){
+ const match=String(tree.coordinates||'').trim().match(/^([+-]?\d+(?:\.\d+)?)\s*[,; ]\s*([+-]?\d+(?:\.\d+)?)$/)
+ if(match&&Math.abs(+match[1])<=90&&Math.abs(+match[2])<=180)points.push({tree,x:+match[2],y:+match[1]})
+ }
+ if(!points.length)return '<p>Нет точек. Укажите широту и долготу в карточке, например 55.000000, 49.000000.</p>'
+ const xs=points.map(p=>p.x),ys=points.map(p=>p.y),x0=Math.min(...xs),y0=Math.min(...ys),dx=Math.max(...xs)-x0,dy=Math.max(...ys)-y0,k=Math.cos((y0+dy/2)*Math.PI/180),scale=Math.min(272/(dx*k||1e-8),192/(dy||1e-8))
+ return '<div class="v3-box"><h3>Север ↑ · '+points.length+' из '+items.length+'</h3><small>Схема по координатам, без картографической подложки. Близкие точки могут совпадать.</small><svg role="img" aria-label="Расположение деревьев" viewBox="0 0 320 240" width="100%">'+points.map(({x,y},i)=>'<g transform="translate('+(160+(x-x0-dx/2)*scale*k)+' '+(120-(y-y0-dy/2)*scale)+')"><circle r="11" fill="var(--su-a)"/><text y="4" font-size="11" text-anchor="middle" fill="var(--su-bg)">'+(i+1)+'</text></g>').join('')+'</svg>'+points.map(({tree},i)=>'<div class="iv-row"><span>'+(i+1)+' · № '+escapeHtml(tree.treeNumber)+' · '+escapeHtml(tree.species)+'</span><button class="iv-btn" data-action="edit-tree" data-id="'+escapeHtml(tree.id)+'">Открыть</button></div>').join('')+'</div>'
+}
+
