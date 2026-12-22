@@ -468,7 +468,7 @@ function renderRegistry(project) {
 
       <div class="iv-tools iv-screen">
         ${[['cards','Карточки'],['list','Список'],['map','Схема GPS'],['gallery','Фото']].map(([key,title])=>'<button type="button" class="iv-btn" data-action="iv-mode" data-mode="'+key+'" aria-pressed="'+(key===ui.ivMode)+'">'+title+'</button>').join('')}
-        <button type="button" class="iv-btn" data-action="iv-field" aria-pressed="${ui.ivField}">Полевой режим</button>
+        <button type="button" class="iv-btn" data-action="iv-field" aria-pressed="${ui.ivField}">Полевой режим</button><button type="button" class="iv-btn" data-action="iv-sun" aria-pressed="${document.documentElement.classList.contains('sun41')}">На солнце</button>
       </div>
       <div class="tree-list ${ui.ivMode==='list'?'iv-compact':''}">${!filtered.length?cards:ui.ivMode==='map'?ivMap(filtered):ui.ivMode==='gallery'?ivGallery(filtered):cards}</div>
     </div>`;
@@ -793,7 +793,7 @@ function renderTreeModal(isEditing) {
             <div class="field span-12 field-input-projector">
               <label>Фотофиксация</label>
               <div class="photo-toolbar">
-                <label class="button button-secondary photo-input-label">📷 Добавить фото<input id="treePhotoInput" type="file" accept="image/*" capture="environment" multiple></label>
+                <label class="button button-secondary photo-input-label">📷 Добавить фото<input id="treePhotoInput" type="file" accept="image/*" multiple></label><label class="button button-secondary photo-input-label">Снять фото<input id="camera41" type="file" accept="image/*" capture="environment"></label>
                 <span class="help-text">До 8 фотографий; изображения автоматически уменьшаются для офлайн-хранения.</span>
               </div>
               <div class="photo-grid" id="treePhotoGrid">${renderPhotoGrid(tree.photos || [])}</div>
@@ -1327,6 +1327,7 @@ function handleAppClick(event) {
       const panel = document.getElementById('documentNotePanel');
       if (panel) panel.hidden = !panel.hidden;
     },
+    'iv-sun':()=>{const on=document.documentElement.classList.toggle('sun41');target.setAttribute('aria-pressed',String(on))},
     'iv-mode':()=>{ui.ivMode=target.dataset.mode;render()},
     'iv-field':()=>{ui.ivField=!ui.ivField;document.documentElement.classList.toggle('iv-field',ui.ivField);render()},
     'clear-registry-filters': () => {
@@ -1465,7 +1466,7 @@ function bindEvents() {
   modalRoot.addEventListener('click', handleModalClick);
   modalRoot.addEventListener('input', handleTreeInput);
   modalRoot.addEventListener('change', (event) => {
-    if (event.target.id === 'treePhotoInput') {
+    if (['treePhotoInput','camera41'].includes(event.target.id)) {
       void handleTreePhotos(event.target.files || []);
       event.target.value = '';
       return;
@@ -1548,7 +1549,7 @@ void init();
  if(!theme||document.querySelector('#suite-info'))return
  const b=document.createElement('button');b.type='button';b.id='suite-info';b.innerHTML='<span aria-hidden="true">?</span>';theme.before(b)
  const panel=document.createElement('dialog');panel.id='suite-panel';panel.setAttribute('aria-labelledby','suite-title')
- panel.innerHTML='<form method="dialog"><button aria-label="Закрыть" type="submit">×</button></form><small>INSAFIN 4.0 · 22.12.2026</small><h2 id="suite-title">О приложении</h2><h3>Как работать</h3><p>Заполняйте карточку каждого дерева на месте. До выпуска документов проверьте замечания реестра и основания ГЭСН 01 и 47.</p><h3>Связь и доступ</h3><p id="suite-state"></p><p id="suite-access"></p><p id="suite-saved"></p><button type="button" id="suite-update">Проверить обновления</button><p role="status" id="suite-message"></p><small>Разработчик · Сафин Инсаф Фидаэлевич </small>'
+ panel.innerHTML='<form method="dialog"><button aria-label="Закрыть" type="submit">×</button></form><small>INSAFIN 4.1 · 22.12.2026</small><h2 id="suite-title">О приложении</h2><h3>Как работать</h3><p>Заполняйте карточку каждого дерева на месте. До выпуска документов проверьте замечания реестра и основания ГЭСН 01 и 47.</p><h3>Связь и доступ</h3><p id="suite-state"></p><p id="suite-access"></p><p id="suite-saved"></p><button type="button" id="suite-update">Проверить обновления</button><p role="status" id="suite-message"></p><small>Разработчик · Сафин Инсаф Фидаэлевич </small>'
  document.body.append(panel)
  const guide=document.createElement('ol');guide.className='iv-guide'
  for(const txt of ["Заполните объект и состав комиссии.", "В реестре добавьте замеры, координаты и снимки.", "Проверьте замечания и сформируйте документы."]){const item=document.createElement('li');item.textContent=txt;guide.append(item)}
@@ -1616,6 +1617,16 @@ function v3bars(title,entries,unit='',max=0){
  const photo=new Image();photo.src=image.src;photo.alt=image.alt;viewer.querySelector('section').append(photo)
  let zoom=1
  viewer.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{if(i===2)return viewer.close();zoom=Math.max(1,Math.min(5,zoom+(i?0.5:-0.5)));photo.style.width=zoom*100+'%';photo.style.height=zoom*100+'%'})
+ const pictures=[...image.closest('.iv-gallery,.photo-grid,.tree-number')?.querySelectorAll('img')||[image]]
+ if(pictures.length>1){
+ let current=Math.max(0,pictures.indexOf(image))
+ const toolbar=document.createElement('footer');toolbar.className='p41-tools'
+ toolbar.innerHTML='<button type="button">Назад</button><span></span><button type="button">Далее</button>'
+ const show=step=>{current=(current+step+pictures.length)%pictures.length;photo.src=pictures[current].src;photo.alt=pictures[current].alt;zoom=1;photo.style.width=photo.style.height='100%';toolbar.querySelector('span').textContent=(current+1)+' / '+pictures.length}
+ toolbar.firstChild.onclick=()=>show(-1);toolbar.lastChild.onclick=()=>show(1);show(0);viewer.append(toolbar)
+ viewer.onkeydown=ev=>{if(ev.key==='ArrowRight')show(1);if(ev.key==='ArrowLeft')show(-1)}
+ let x;photo.ontouchstart=e=>{x=e.touches.length===1?e.touches[0].clientX:null};photo.ontouchend=e=>{if(x!=null&&zoom===1){const dx=e.changedTouches[0].clientX-x;if(Math.abs(dx)>60)show(dx<0?1:-1)}x=null}
+ }
  document.body.append(viewer);viewer.onclose=()=>viewer.remove();viewer.showModal()
  },true)
 })()
@@ -1635,7 +1646,52 @@ function ivMap(items){
  if(match&&Math.abs(+match[1])<=90&&Math.abs(+match[2])<=180)points.push({tree,x:+match[2],y:+match[1]})
  }
  if(!points.length)return '<p>Нет точек. Укажите широту и долготу в карточке, например 55.000000, 49.000000.</p>'
- const xs=points.map(p=>p.x),ys=points.map(p=>p.y),x0=Math.min(...xs),y0=Math.min(...ys),dx=Math.max(...xs)-x0,dy=Math.max(...ys)-y0,k=Math.cos((y0+dy/2)*Math.PI/180),scale=Math.min(272/(dx*k||1e-8),192/(dy||1e-8))
- return '<div class="v3-box"><h3>Север ↑ · '+points.length+' из '+items.length+'</h3><small>Схема по координатам, без картографической подложки. Близкие точки могут совпадать.</small><svg role="img" aria-label="Расположение деревьев" viewBox="0 0 320 240" width="100%">'+points.map(({x,y},i)=>'<g transform="translate('+(160+(x-x0-dx/2)*scale*k)+' '+(120-(y-y0-dy/2)*scale)+')"><circle r="11" fill="var(--su-a)"/><text y="4" font-size="11" text-anchor="middle" fill="var(--su-bg)">'+(i+1)+'</text></g>').join('')+'</svg>'+points.map(({tree},i)=>'<div class="iv-row"><span>'+(i+1)+' · № '+escapeHtml(tree.treeNumber)+' · '+escapeHtml(tree.species)+'</span><button class="iv-btn" data-action="edit-tree" data-id="'+escapeHtml(tree.id)+'">Открыть</button></div>').join('')+'</div>'
+ const marker=crypto.randomUUID()
+ queueMicrotask(()=>{const root=document.getElementById(marker);if(root)map41(root,points)})
+ return '<div class="v3-box"><div id="'+marker+'" class="pro41"></div>'+points.map(({tree},i)=>'<div class="iv-row"><span>'+(i+1)+' · № '+escapeHtml(tree.treeNumber)+' · '+escapeHtml(tree.species)+'</span><button class="iv-btn" data-action="edit-tree" data-id="'+escapeHtml(tree.id)+'">Открыть</button></div>').join('')+'</div>'
+}
+
+
+
+function map41(root,points){
+ root.innerHTML='<h3>Север ↑ · точек '+points.length+'</h3><div class="p41-tools"><button class="iv-btn" aria-label="Уменьшить карту">−</button><button class="iv-btn">Весь участок</button><button class="iv-btn" aria-label="Увеличить карту">+</button></div><div class="map41"></div><small role="status"></small><details><summary>Подложка из файла</summary><p>План PNG или JPEG с севером вверху, равномерная сетка широты и долготы. Укажите края в десятичных градусах. Только для просмотра, до выхода из схемы.</p><input type="file" accept="image/png,image/jpeg" aria-label="План участка"><div class="iv-grid"></div><button class="iv-btn">Применить план</button><button class="iv-btn">Без подложки</button><p role="status"></p></details>'
+ const frame=root.querySelector('.map41'),buttons=root.querySelectorAll('button'),grid=root.querySelector('.iv-grid'),message=root.querySelector('details [role=status]')
+ const coords=['Север','Юг','Запад','Восток'].map(txt=>{const el=document.createElement('input'),label=document.createElement('label');label.textContent=txt;el.type='number';el.step='any';label.append(el);grid.append(label);return el})
+ let z=1,plan=null
+ const xs=points.map(p=>p.x),ys=points.map(p=>p.y)
+ const draw=()=>{
+ const [n,s,w,e]=plan?.bounds||[Math.max(...ys),Math.min(...ys),Math.min(...xs),Math.max(...xs)]
+ const factor=Math.cos((n+s)*Math.PI/360)
+ const width=Math.max(frame.clientWidth,240)*z,height=(plan?Math.max(160,Math.min(800,width/z*plan.img.naturalHeight/plan.img.naturalWidth)):320)*z
+ const scale=Math.min((width-40)/((e-w)*factor||1e-8),(height-40)/(n-s||1e-8))
+ const layer=document.createElement('div');layer.style.cssText='position:relative;overflow:hidden;width:'+width+'px;height:'+height+'px'
+ if(plan)layer.append(plan.img)
+ const groups=new Map()
+ for(const [i,p] of points.entries()){
+ if(plan&&(p.x<w||p.x>e||p.y<s||p.y>n))continue
+ const x=plan?width*(p.x-w)/(e-w):width/2+(p.x-(w+e)/2)*factor*scale,y=plan?height*(n-p.y)/(n-s):height/2+((n+s)/2-p.y)*scale
+ const key=Math.floor(x/36)+'/'+Math.floor(y/36)
+ if(!groups.has(key))groups.set(key,{x,y,ids:[]})
+ groups.get(key).ids.push(i+1)
+ }
+ let count=0
+ for(const {x,y,ids} of groups.values()){
+ count+=ids.length;const pin=document.createElement('button');pin.className='pin41';pin.type='button'
+ pin.textContent=ids.length===1?ids[0]:'×'+ids.length;pin.title=pin.ariaLabel='Точки '+ids.join(', ')
+ pin.style.left=Math.max(16,Math.min(width-16,x))+'px';pin.style.top=Math.max(16,Math.min(height-16,y))+'px'
+ pin.onclick=()=>{root.querySelector('small').textContent=ids.map(i=>i+' · № '+points[i-1].tree.treeNumber).join(' / ')}
+ layer.append(pin)
+ }
+ frame.replaceChildren(layer);root.querySelector('small').textContent='На схеме '+count+' из '+points.length+' · × обозначает группу. Нажмите метку для просмотра.'
+ buttons[0].disabled=z<=1;buttons[2].disabled=z>=4
+ }
+ ;[0.5,0,2].forEach((m,i)=>buttons[i].onclick=()=>{const left=frame.scrollLeft+frame.clientWidth/2,top=frame.scrollTop+frame.clientHeight/2;z=m?z*m:1;draw();frame.scrollTo(Math.max(0,left*m-frame.clientWidth/2),Math.max(0,top*m-frame.clientHeight/2))})
+ buttons[3].onclick=async()=>{
+ const file=root.querySelector('input[type=file]').files[0],bounds=coords.map(c=>c.valueAsNumber),[n,s,w,e]=bounds
+ if(!file||!['image/png','image/jpeg'].includes(file.type)||file.size>15000000||!bounds.every(Number.isFinite)||n<=s||w>=e||s< -90||n>90||w< -180||e>180){message.textContent='Проверьте границы и файл плана до 15 МБ.';return}
+ const img=new Image(),url=URL.createObjectURL(file)
+ try{img.src=url;await img.decode();if(img.naturalWidth*img.naturalHeight>32000000)throw Error();plan={img,bounds};z=1;draw();message.textContent='План загружен локально.'}catch{message.textContent='Проверьте формат и размер плана.'}finally{URL.revokeObjectURL(url)}
+ }
+ buttons[4].onclick=()=>{plan=null;z=1;message.textContent='';draw()};draw()
 }
 
