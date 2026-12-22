@@ -285,7 +285,7 @@ function renderDashboard(project) {
           <div class="card kpi-card kpi-unresolved"><span class="kpi-label">Требует решения</span><strong class="kpi-value">${summary.unresolvedCount}</strong><span class="kpi-note">замечаний всего: ${summary.remarksCount}</span></div>
         </div>
 
-        <section class="card span-8 conclusion-card">
+        <section class="card span-8 conclusion-card" ${summary.total?'':'hidden'}>
           <h2>Автоматическое заключение</h2>
           <p>${escapeHtml(summary.conclusion)}</p>
         </section>
@@ -1549,7 +1549,7 @@ void init();
  if(!theme||document.querySelector('#suite-info'))return
  const b=document.createElement('button');b.type='button';b.id='suite-info';b.innerHTML='<span aria-hidden="true">?</span>';theme.before(b)
  const panel=document.createElement('dialog');panel.id='suite-panel';panel.setAttribute('aria-labelledby','suite-title')
- panel.innerHTML='<form method="dialog"><button aria-label="Закрыть" type="submit">×</button></form><small>INSAFIN 4.1 · 22.12.2026</small><h2 id="suite-title">О приложении</h2><h3>Как работать</h3><p>Заполняйте карточку каждого дерева на месте. До выпуска документов проверьте замечания реестра и основания ГЭСН 01 и 47.</p><h3>Связь и доступ</h3><p id="suite-state"></p><p id="suite-access"></p><p id="suite-saved"></p><button type="button" id="suite-update">Проверить обновления</button><p role="status" id="suite-message"></p><small>Разработчик · Сафин Инсаф Фидаэлевич </small>'
+ panel.innerHTML='<form method="dialog"><button aria-label="Закрыть" type="submit">×</button></form><small>INSAFIN 4.2 · 22.12.2026</small><h2 id="suite-title">О приложении</h2><h3>Как работать</h3><p>Заполняйте карточку каждого дерева на месте. До выпуска документов проверьте замечания реестра и основания ГЭСН 01 и 47.</p><h3>Связь и доступ</h3><p id="suite-state"></p><p id="suite-access"></p><p id="suite-saved"></p><button type="button" id="suite-update">Проверить обновления</button><p role="status" id="suite-message"></p><small>Разработчик · Сафин Инсаф Фидаэлевич </small>'
  document.body.append(panel)
  const guide=document.createElement('ol');guide.className='iv-guide'
  for(const txt of ["Заполните объект и состав комиссии.", "В реестре добавьте замеры, координаты и снимки.", "Проверьте замечания и сформируйте документы."]){const item=document.createElement('li');item.textContent=txt;guide.append(item)}

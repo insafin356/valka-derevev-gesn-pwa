@@ -217,3 +217,13 @@ body :is(.v3-box,.iv-tile,.card,.p41-panel) strong{font-variant-numeric:tabular-
 @media print{.pro41{display:none!important}}
 
 @media screen{.map41{width:100%;max-height:420px;overflow:auto;background-color:var(--su-chip);background-image:linear-gradient(to bottom,var(--su-line) 1px,transparent 1px),linear-gradient(to right,var(--su-line) 1px,transparent 1px);background-size:28px 28px;border-radius:14px}.map41 img{width:100%;height:100%;position:absolute;inset:0}.map41 .pin41{position:absolute;transform:translate(-50%,-50%);border-radius:50%!important;padding:0!important;min-height:32px!important;height:32px!important;min-width:32px!important;width:32px!important;font:700 13px system-ui!important;background:#ffca54!important;color:#141414!important;border:2px solid #141414!important}.sun41 body :is(.card,.tree-card,.modal-panel,.v3-box,.tree-primary,.tree-result,.iv-btn,.button,input,select,textarea,small,label){font-weight:700!important;border-color:currentColor!important}.sun41 body :is(.tree-card,.modal-panel,.card,.v3-box) :is(small,label,p,strong){color:var(--su-fg)!important}#v3-photo footer{position:absolute;bottom:0;left:0;right:0;background:#10161b;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}#v3-photo:has(footer) section{height:calc(100dvh - 154px)}}
+
+@media screen{body .fold42>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;line-height:1.35;color:var(--su-fg)}
+body .fold42>summary:before{content:"›";font-size:20px;line-height:1;color:var(--su-a)}
+body .fold42[open]>summary:before{transform:rotate(90deg)}
+body .fold42>summary::-webkit-details-marker{display:none}
+body .fold42>summary:focus-visible,body .select42:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media(max-width:600px){body .su-total{font-variant-numeric:tabular-nums}body .iv-tile{overflow-wrap:anywhere}body .iv-row>*{min-width:0}}}
+
+@media screen{.conclusion-card[hidden]{display:none!important}body .conclusion-card p{line-height:1.45}body .conclusion-card a{display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:600px){body .conclusion-card{padding:14px!important}body .conclusion-card h2{margin-block:0 6px}body .conclusion-card p{margin-block:6px}}}
